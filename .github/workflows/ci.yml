@@ -56,8 +56,8 @@ jobs:
         run: |
           mkdir -p "$HOME/test-deployment"
 
-          tar -xzf "$RUNNER_TEMP/lab-artifact/app.tar.gz" \
+          tar -xzf "$RUNNER_TEMP/test-artifact/app.tar.gz" \
             -C "$HOME/test-deployment"
 
       - name: Verify deployment
-        run: python3 "$HOME/lab-deployment/app.py"
+        run: python3 "$HOME/test-deployment/app.py"
