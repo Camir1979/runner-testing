@@ -1,0 +1,39 @@
+name: Runner Diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs: 
+  diagnostics:
+    runs-on: [self-hosted, runner-testing]
+    timeout-minutes: 5
+
+    steps:
+      - name: System information
+        run: |
+          hostname
+          whoami
+          id
+          uname -a
+
+      - name: Working directory
+        run: |
+          pwd
+          ls -la
+
+      - name: Runner information
+        run: |
+          echo "Runner: $RUNNER_NAME"
+          echo "OS: $RUNNER_OS"
+          echo "Architecture: $RUNNER_ARCH"
+          echo "Workspace: $GITHUB_WORKSPACE"
+          echo "Temp: $RUNNER_TEMP"
+
+      - name: Installed software
+        run: |
+          git --version
+          python3 --version
+          
