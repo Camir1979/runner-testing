@@ -1,0 +1,63 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: [self-hosted, runner-testing]
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build application
+        run: bash build.sh
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: application
+          path: dist/app.tar.gz
+          retention-days: 1
+
+  deploy:
+    name: Deploy Application
+    needs: build
+
+    if: >
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main'
+
+    runs-on: [self-hosted, runner-testing]
+    timeout-minutes: 5
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application
+          path: ${{ runner.temp }}/test-artifact
+
+      - name: Deploy application
+        run: |
+          mkdir -p "$HOME/test-deployment"
+
+          tar -xzf "$RUNNER_TEMP/lab-artifact/app.tar.gz" \
+            -C "$HOME/test-deployment"
+
+      - name: Verify deployment
+        run: python3 "$HOME/lab-deployment/app.py"
