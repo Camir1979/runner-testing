@@ -37,6 +37,7 @@ jobs:
   deploy:
     name: Deploy Application
     needs: build
+    environment: production
 
     if: >
       github.event_name == 'push' &&
@@ -46,6 +47,17 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - name: Verify deployment credentials
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          if [ -n "$DEPLOY_TOKEN" ]; then
+            echo "Deployment credential is available"
+          else
+            echo "Deployment credential is unavailable"
+            exit 1
+          fi
+    
       - name: Download build artifact
         uses: actions/download-artifact@v4
         with:
